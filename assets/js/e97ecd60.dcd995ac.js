@@ -1,0 +1,1 @@
+"use strict";(self.webpackChunkyindzo_admin_documentation=self.webpackChunkyindzo_admin_documentation||[]).push([["995"],{205(o){o.exports=JSON.parse('{"metadata":{"permalink":"/yindzo-admin-documentation/blog","page":1,"postsPerPage":10,"totalPages":1,"totalCount":0,"blogDescription":"Blog","blogTitle":"Blog"}}')}}]);

@@ -1,0 +1,1 @@
+"use strict";(self.webpackChunkyindzo_admin_documentation=self.webpackChunkyindzo_admin_documentation||[]).push([["747"],{7093(n){n.exports=JSON.parse('{"name":"docusaurus-plugin-content-docs","id":"default"}')}}]);

@@ -1,0 +1,1 @@
+"use strict";(self.webpackChunkyindzo_admin_documentation=self.webpackChunkyindzo_admin_documentation||[]).push([["833"],{5513(e){e.exports=JSON.parse('{"title":"Recent posts","items":[]}')}}]);
