@@ -1,0 +1,109 @@
+---
+sidebar_position: 2
+title: Gestion Quotidienne PM2
+description: Liste complète des commandes PM2 indispensables pour surveiller, redémarrer et administrer vos applications Node.js.
+---
+
+# Guide de Gestion Quotidienne avec PM2
+
+Une fois vos 3 applications lancées, ce guide rassemble toutes les commandes essentielles pour superviser leur état, analyser les journaux (logs) et administrer l'environnement de production au jour le jour.
+
+
+## 📊 Surveillance et Diagnostic
+
+Ces commandes permettent de s'assurer du bon fonctionnement des applications et de diagnostiquer d'éventuels problèmes.
+
+### 1. Liste des processus actifs
+Affiche un tableau synthétique contenant l'état (online, stopped, errored), l'ID, le nom, l'utilisation CPU et la mémoire de chaque application.
+```bash
+pm2 list
+```
+
+:::info
+Commande alternative
+
+```bash
+pm2 status
+```
+:::
+
+### 2. Consultation des Logs en temps réel
+
+Indispensable pour débugger ou suivre l’activité de vos applications (sorties standards et erreurs).
+
+```bash
+# Voir les logs de TOUTES les applications en continu
+pm2 logs
+
+# Voir uniquement les logs d'une application spécifique
+pm2 logs <nom_ou_id_application>
+
+# Voir les 200 lignes précédentes (historique récent)
+pm2 logs --lines 200
+```
+
+### 3. Tableau de bord interactif (Dashboard)
+
+Ouvre une interface dynamique directement dans votre terminal pour monitorer la charge CPU, la mémoire consommée et les boucles d'événements en temps réel.
+
+
+```bash
+pm2 monit
+```
+
+## Maintenance et Redémarrage
+
+À utiliser lors du déploiement d'une mise à jour de code ou d'une modification de variable d'environnement.
+
+### 1. Redémarrer les applications
+
+```bash
+# Redémarrer une application précise
+pm2 restart <nom_ou_id_application>
+
+# Redémarrer simultanément les 3 applications
+pm2 restart all
+```
+
+:::info[Rechargement à chaud (Zero-downtime)]
+Si votre application est configurée pour s'exécuter en mode "cluster", préférez la commande suivante pour appliquer des modifications sans interrompre le service aux utilisateurs :
+
+```bash
+pm2 reload all
+```
+:::
+
+
+### 2. Arrêter un service temporairement
+
+Arrête le processus sans pour autant le supprimer de la configuration ou de la liste PM2.
+
+```bash
+
+pm2 stop <nom_ou_id_application>
+pm2 stop all
+```
+
+## ❌ Nettoyage et Suppression
+
+Ces commandes permettent de retirer définitivement une ou plusieurs applications de la mémoire de PM2.
+
+```bash
+# Supprimer une application de la liste
+pm2 delete <nom_ou_id_application>
+
+# Supprimer TOUTES les applications de la liste
+pm2 delete all
+```
+
+## 💾 Persistance de l'environnement
+
+N'oubliez pas que toute modification de la liste (arrêt définitif, ajout d'une application, modification) doit être enregistrée pour survivre à un redémarrage du serveur.
+
+```bash
+# Sauvegarder l'état actuel de la liste PM2
+pm2 save
+```
+
+
+
