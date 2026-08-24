@@ -1,0 +1,95 @@
+---
+sidebar_position: 5
+---
+
+# Intégration inter-établissements (Clés API)
+
+## Vue d'ensemble
+
+L'application de gestion hôtelière prend en charge plusieurs sites (hôtels). Afin de permettre à certains utilisateurs de consulter des informations provenant d'autres établissements **sans avoir à se connecter sur plusieurs plateformes**, un système d'intégration basé sur des **clés API** a été mis en place.
+
+Ce système permet notamment :
+
+- au **réceptionniste** de consulter l'état des chambres des autres hôtels et de rediriger des clients en conséquence ;
+- au **responsable/administrateur** de consulter le chiffre d'affaires et les statistiques des autres hôtels.
+
+L'intégration repose sur une relation à sens unique entre deux établissements : l'hôtel A génère une clé API que l'hôtel B intègre sur sa propre plateforme pour pouvoir consulter les données de l'hôtel A. Pour une communication dans les deux sens, chaque hôtel doit créer une clé pour l'autre.
+
+## Portées (Scopes) disponibles
+
+Chaque clé API est associée à une portée qui détermine le niveau d'accès accordé :
+
+| Scope | Utilisateurs concernés | Accès accordé |
+|---|---|---|
+| **Standard** | Réceptionnistes (également utilisable par un administrateur) | Consultation de l'état des chambres des autres hôtels |
+| **Administrateur** | Responsables / administrateurs | Consultation du chiffre d'affaires et des statistiques des autres hôtels |
+
+:::tip[Bonne pratique]
+Il est recommandé de toujours créer **deux clés distinctes** (une avec le scope `Standard` et une avec le scope `Administrateur`) plutôt qu'une seule clé `Administrateur` partagée, afin d'éviter d'éventuels dysfonctionnements liés au mélange des portées d'accès.
+:::
+
+## Étape 1 — Créer une clé API
+
+La création d'une clé API se fait sur la plateforme de l'hôtel **source**, c'est-à-dire celui dont on souhaite exposer les données.
+
+![Création d'une clé API](/img/1.png)
+
+1. Ouvrir le menu **Clés API**, situé dans le groupe **CONFIGURATION**.
+2. Cliquer sur le bouton **Nouveau**.
+3. Renseigner les champs du formulaire :
+   - **Nom** : un identifiant purement descriptif, sans impact fonctionnel. Il est conseillé de nommer la clé d'après l'hôtel qui va l'utiliser, éventuellement complété du scope.
+
+     > Exemple : pour relier "Hôtel 1" et "Hôtel 2", sur la plateforme de "Hôtel 1" la clé peut s'appeler `Hôtel 2` (ou `Hôtel 2 Admin` / `Hôtel 2 Standard`), et sur la plateforme de "Hôtel 2" la clé peut s'appeler `Hôtel 1` (ou `Hôtel 1 Admin` / `Hôtel 1 Standard`).
+
+   - **Scope** : choisir `Standard` ou `Administrateur` selon l'usage prévu (voir tableau ci-dessus).
+   - **Date d'expiration** *(optionnelle)* : une date au-delà de laquelle la clé ne sera plus valide. Ce champ peut être laissé vide pour une clé sans limite de durée.
+4. Cliquer sur **Enregistrer** pour créer la clé.
+
+:::danger[Important — À faire immédiatement après la création]
+La clé générée doit être **copiée immédiatement**. Elle n'est stockée en base de données que sous sa forme **hashée** : il est donc impossible de la récupérer ultérieurement, même par un administrateur système. Si la clé est perdue avant d'avoir été copiée, la seule solution est de la **supprimer** et d'en créer une nouvelle.
+:::
+
+## Étape 2 — Intégrer la clé sur la plateforme cible
+
+Une fois la clé créée et copiée depuis la plateforme source (par exemple "Hôtel 2"), l'intégration se fait sur la plateforme de l'établissement qui souhaite consulter ces données (par exemple "Hôtel 1").
+
+![Intégration d'une clé API](/img/2.png)
+
+1. Ouvrir le menu **Paramètres**, situé dans le groupe **CONFIGURATION**.
+2. Faire défiler jusqu'à la section **Intégration**.
+3. Cliquer sur le bouton **Ajouter**.
+4. Renseigner les champs du formulaire :
+   - **Nom de l'hôtel** : le nom de l'établissement source de la clé (ex. `Hôtel 2`).
+   - **Scope** : doit correspondre exactement au scope choisi lors de la création de la clé (`Standard` ou `Administrateur`).
+   - **Clé API** : coller la clé copiée à l'étape précédente.
+   - **Base URL** : l'URL de base de l'API de l'hôtel source (ex. l'API de "Hôtel 2").
+5. Cliquer sur **Enregistrer**.
+
+L'intégration est alors active : selon le scope configuré, les utilisateurs autorisés de "Hôtel 1" peuvent consulter les données correspondantes de "Hôtel 2".
+
+## Schéma récapitulatif
+
+```
+Hôtel 2 (source)                          Hôtel 1 (cible)
+─────────────────                          ─────────────────
+1. Clés API > Nouveau
+   - Nom : "Hôtel 1"
+   - Scope : Standard / Administrateur
+   - Expiration : optionnelle
+   - Enregistrer
+   - ⚠ copier la clé (non récupérable)
+                                    ─────►  2. Paramètres > Intégration > Ajouter
+                                              - Nom de l'hôtel : "Hôtel 2"
+                                              - Scope : identique à celui de la clé
+                                              - Clé API : coller la clé copiée
+                                              - Base URL : URL de l'API de "Hôtel 2"
+                                              - Enregistrer
+```
+
+## Bonnes pratiques
+
+- **Toujours créer deux clés** (une `Standard`, une `Administrateur`) pour un même couple d'hôtels, plutôt que de partager une clé `Administrateur` à des fins d'accès `Standard`.
+- **Copier la clé immédiatement** après sa création : elle ne peut plus être affichée en clair par la suite.
+- **Nommer les clés de façon explicite** (établissement + scope) pour faciliter leur gestion dans la durée, notamment lorsque plusieurs hôtels sont interconnectés.
+- **Définir une date d'expiration** pour les intégrations temporaires ou à but de test, et laisser le champ vide uniquement pour les intégrations destinées à durer.
+- En cas de clé perdue ou compromise, la **supprimer** immédiatement et en générer une nouvelle, puis mettre à jour l'intégration correspondante sur la plateforme cible.

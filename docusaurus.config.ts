@@ -15,14 +15,14 @@ const config: Config = {
   },
 
   // Set the production url of your site here
-  url: 'https://Demarhix.github.io',
+  url: 'https://Demahrix.github.io',
   // Set the /<baseUrl>/ pathname under which your site is served
   // For GitHub pages deployment, it is often '/<projectName>/'
   baseUrl: '/yindzo-admin-documentation/',
 
   // GitHub pages deployment config.
   // If you aren't using GitHub pages, you don't need these.
-  organizationName: 'Demarhix', // Usually your GitHub org/user name.
+  organizationName: 'Demahrix', // Usually your GitHub org/user name.
   projectName: 'yindzo-admin-documentation', // Usually your repo name.
   deploymentBranch: 'gh-pages',
 
